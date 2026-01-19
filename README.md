@@ -94,13 +94,14 @@ This project’s architecture (explicit initialization + restricted mutation) ma
 
 ## Project Structure
 
-````text
+```text
 .
 ├── Cargo.toml
 ├── sum.txt              # Created at runtime (optional)
 └── src
     ├── lib.rs           # Core logic + unit tests
     └── main.rs          # Interactive CLI + persistence
+```
 
 ## How to Run
 
@@ -108,7 +109,7 @@ This project’s architecture (explicit initialization + restricted mutation) ma
 
 ```bash
 cargo run
-````
+```
 
 You will be prompted to:
 
