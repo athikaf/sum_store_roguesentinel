@@ -23,6 +23,12 @@ impl SumStore {
         Self { stored_sum: 0 }
     }
 
+    /// Create a new store with an existing sum (e.g., loaded from disk).
+    /// This initializes state (not a privileged mutation), so it does not require admin access.
+    pub fn with_sum(stored_sum: i32) -> Self {
+        Self { stored_sum }
+    }
+
     /// Admin-only setter:
     /// - Accepts two integers
     /// - Adds them
@@ -85,5 +91,17 @@ mod tests {
         // Even if a non-admin fails to set, they can still read.
         let _ = store.set_sum(Role::User, 100, 200);
         assert_eq!(store.get_sum(), 3);
+    }
+
+    #[test]
+    fn with_sum_initializes_store_correctly() {
+        let store = SumStore::with_sum(99);
+        assert_eq!(store.get_sum(), 99);
+    }
+
+    #[test]
+    fn with_sum_does_not_require_admin() {
+        let store = SumStore::with_sum(-10);
+        assert_eq!(store.get_sum(), -10);
     }
 }
