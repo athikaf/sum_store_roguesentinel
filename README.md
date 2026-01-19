@@ -156,3 +156,5 @@ If this project were extended beyond a demonstration:
 - Use environment-managed secrets or key management for integrity checks
 - Introduce real authentication instead of a role flag
 - Expose the library through an API or smart contract interface
+
+Developed by <a href="https://www.linkedin.com/in/athika-fatima/">Athika Fatima</a>
