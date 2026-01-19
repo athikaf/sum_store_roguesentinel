@@ -1,94 +1,90 @@
-# Sum Store (Rust) — Setter/Getter with Access Control, CLI & Unit Tests
+# Sum Store (Rust) — Setter/Getter with Access Control & Tests
 
-This project demonstrates a small Rust application that separates **business logic** from **user interaction**, while enforcing **access control**, supporting **state persistence**, and remaining **fully testable**.
+This project demonstrates a small Rust application designed to evaluate:
 
-The project is structured as a Rust **library + binary**:
+- Rust fundamentals
+- Functions and state management
+- Access control logic
+- Unit testing in Rust
 
-- The **library** (`lib.rs`) contains state, access control, and unit tests
-- The **binary** (`main.rs`) provides a simple interactive CLI and persistence
+The solution is intentionally structured as a **library + binary** to keep business logic clean, testable, and independent from user interaction.
+
+---
+
+## Overview
+
+The core library exposes a simple state container that:
+
+- Stores a single integer sum internally
+- Allows **only admin users** to update the stored value
+- Allows **any user** to read the stored value
+- Enforces access control at the logic layer (not the UI layer)
+
+The binary provides a small interactive CLI to demonstrate usage.
 
 ---
 
 ## Features
 
-- Stores a sum internally
-- Admin-only setter to update the stored sum
-- Public getter accessible to all users
-- Interactive CLI to simulate admin vs non-admin behavior
-- Persistence across program runs using a local file
-- Unit tests covering:
-  - Access control
-  - State mutation
-  - State initialization
+- Admin-only setter function
+- Public getter function
+- Clear separation between initialization and mutation
+- Role-based access control using an enum
+- Unit tests validating access control and correctness
+- Optional persistence to disk with integrity verification
+- Basic concurrency safety for cross-process file access
 
 ---
 
-## Design Overview
+## Design Highlights
 
 ### Access Control
 
-Access control is enforced at the **library level** using a role-based approach:
+Access control is enforced inside the library:
 
-- `Role::Admin` — allowed to update the sum
+- `Role::Admin` — permitted to update the sum
 - `Role::User` — read-only access
 
-This ensures that even if the CLI logic is modified, unauthorized callers cannot bypass the setter.
+This ensures access rules cannot be bypassed by modifying the CLI or caller logic.
 
 ---
 
-### State Initialization vs Mutation
+### State Management
 
-The library distinguishes between:
+The library distinguishes clearly between:
 
-- **Initialization**  
-  Performed via constructors:
-  - `SumStore::new()` → starts at `0`
-  - `SumStore::with_sum(value)` → initializes state from persisted data
+- **Initialization**
+  - `SumStore::new()` initializes the sum to `0`
+  - `SumStore::with_sum(value)` initializes state from an external source
 
-- **Mutation**  
-  Performed exclusively via the admin-only `set_sum` method
+- **Mutation**
+  - `set_sum(...)` mutates state and is restricted to admin users
 
-This separation keeps access control explicit and testable.
-
----
-
-### Persistence
-
-For demonstration purposes, the application persists the stored sum using a local file (`sum.txt`).
-
-- On startup, the value is loaded and used to initialize the store
-- On admin updates, the value is written back to disk
-- Persistence logic is kept **outside** the core library
+This mirrors real-world backend and smart-contract design patterns.
 
 ---
 
-## Security & Real-World Considerations
+### Persistence (Optional Demonstration)
 
-### Local File Persistence (Current Implementation)
+For demonstration purposes, the application persists the stored sum to a local file (`sum.txt`).
 
-- `sum.txt` acts as a simple persistence mechanism
 - The file is treated as **untrusted input**
-- Manual modification of the file is possible and expected in a demo
+- Data is protected using an HMAC-based integrity check
+- Tampering with the file is detected at load time
+- Persistence logic lives outside the core business logic
 
-The library continues to enforce access control for **all runtime mutations** regardless of persistence source.
-
-In production systems, this would be replaced with:
-
-- A database with proper access controls, or
-- Cryptographically protected storage (e.g., signatures, HMACs)
+This persistence layer is intentionally simple and exists to demonstrate how state hydration could work in a real system.
 
 ---
 
-### Blockchain-Backed State (Real-World Scenario)
+### Concurrency Considerations
 
-If the stored state were sourced from a blockchain rather than a local file:
+File access is guarded using OS-level file locks:
 
-- State integrity would be enforced by **cryptography and consensus**
-- All mutations would execute through smart contract logic
-- Arbitrary state modification or “bypassing setters” would not be possible
-- Constructors would initialize state once; all subsequent changes would be access-controlled on-chain
+- Shared locks for reads
+- Exclusive locks for writes
 
-This project’s architecture (explicit initialization + restricted mutation) maps cleanly to that model.
+This ensures correctness when multiple instances of the program are run concurrently on the same machine.
 
 ---
 
@@ -100,7 +96,7 @@ This project’s architecture (explicit initialization + restricted mutation) ma
 ├── sum.txt              # Created at runtime (optional)
 └── src
     ├── lib.rs           # Core logic + unit tests
-    └── main.rs          # Interactive CLI + persistence
+    ├── main.rs          # Interactive CLI
 ```
 
 ## How to Run
@@ -134,7 +130,8 @@ All access control, initialization, and correctness tests are covered at the lib
 - Access control is simulated using a `Role` enum (`Admin`, `User`)
 - The stored sum is an `i32`
 - Persistence uses a local file (`sum.txt`) for simplicity
-- Blockchain discussion is conceptual and documented for architectural clarity
+- Cryptographic integrity is used only to detect tampering, not for authentication
+- Blockchain discussion is conceptual and architectural only
 
 ---
 
@@ -142,7 +139,7 @@ All access control, initialization, and correctness tests are covered at the lib
 
 - Keeps business logic deterministic and testable
 - Prevents UI-level access control from becoming a security boundary
-- Clearly separates initialization from mutation
+- Clearly separates initialization from privileged mutation
 - Mirrors real-world backend and smart-contract design patterns
 - Easy to extend to:
   - APIs
@@ -156,6 +153,6 @@ All access control, initialization, and correctness tests are covered at the lib
 If this project were extended beyond a demonstration:
 
 - Replace file-based persistence with a database or blockchain
-- Add cryptographic integrity checks for persisted data
+- Use environment-managed secrets or key management for integrity checks
 - Introduce real authentication instead of a role flag
 - Expose the library through an API or smart contract interface
